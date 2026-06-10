@@ -1,14 +1,26 @@
 import { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
 
-export class AppError extends Error {
+export type AppError = Error & {
   statusCode: number;
+};
 
-  constructor(message: string, statusCode = 500) {
-    super(message);
-    this.statusCode = statusCode;
-  }
-}
+export const createAppError = (
+  message: string,
+  statusCode = 500,
+): AppError => {
+  const error = new Error(message) as AppError;
+  error.statusCode = statusCode;
+  return error;
+};
+
+export const isAppError = (err: unknown): err is AppError => {
+  return (
+    err instanceof Error &&
+    "statusCode" in err &&
+    typeof (err as AppError).statusCode === "number"
+  );
+};
 
 export const errorHandler = (
   err: Error,
@@ -24,7 +36,7 @@ export const errorHandler = (
     return;
   }
 
-  if (err instanceof AppError) {
+  if (isAppError(err)) {
     res.status(err.statusCode).json({ message: err.message });
     return;
   }

@@ -1,11 +1,9 @@
 import { NextFunction, Request, Response } from "express";
+import { AuthContext } from "../types";
 import { verifyToken } from "../utils/jwt";
 
 export type AuthRequest = Request & {
-  user?: {
-    userId: string;
-    email: string;
-  };
+  user?: AuthContext;
 };
 
 export const authenticate = (
@@ -23,8 +21,7 @@ export const authenticate = (
   const token = authHeader.split(" ")[1];
 
   try {
-    const payload = verifyToken(token);
-    req.user = payload;
+    req.user = verifyToken(token);
     next();
   } catch {
     res.status(401).json({ message: "Invalid or expired token" });
